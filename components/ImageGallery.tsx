@@ -1,20 +1,57 @@
-
 import React from 'react';
 import type { GeneratedImage } from '../types';
 import { ImageCard } from './ImageCard';
 import { LoaderIcon } from './icons/LoaderIcon';
+import { DownloadIcon } from './icons/DownloadIcon';
 
 interface ImageGalleryProps {
   images: GeneratedImage[];
   isGenerating: boolean;
   currentTask: string;
+  onDownloadAll: () => void;
+  isZipping: boolean;
+  onEditImage: (image: GeneratedImage) => void;
+  onRegenerateImage: (imageId: string, newPrompt: string) => void;
+  regeneratingImageId: string | null;
 }
 
-export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, isGenerating, currentTask }) => {
+export const ImageGallery: React.FC<ImageGalleryProps> = ({ 
+  images, 
+  isGenerating, 
+  currentTask, 
+  onDownloadAll, 
+  isZipping, 
+  onEditImage,
+  onRegenerateImage,
+  regeneratingImageId
+}) => {
   const showEmptyState = !isGenerating && images.length === 0;
 
   return (
     <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-6 min-h-[60vh] flex flex-col">
+       {images.length > 0 && (
+        <div className="flex justify-between items-center mb-6 pb-6 border-b border-gray-700">
+            <h2 className="text-xl font-semibold text-gray-300">Generated Images ({images.length})</h2>
+            <button
+                onClick={onDownloadAll}
+                disabled={isGenerating || isZipping}
+                className="flex items-center justify-center gap-2 bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-500 disabled:bg-indigo-800/50 disabled:cursor-not-allowed disabled:text-gray-400 transition-all duration-200"
+            >
+                {isZipping ? (
+                    <>
+                        <LoaderIcon className="animate-spin h-5 w-5" />
+                        Zipping...
+                    </>
+                ) : (
+                    <>
+                        <DownloadIcon className="h-5 w-5" />
+                        Download All (.zip)
+                    </>
+                )}
+            </button>
+        </div>
+      )}
+      
       {showEmptyState && (
         <div className="m-auto text-center text-gray-500">
           <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -26,7 +63,13 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, isGenerating
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {images.map((image) => (
-          <ImageCard key={image.id} image={image} />
+          <ImageCard
+            key={image.id}
+            image={image}
+            onEdit={onEditImage}
+            onRegenerate={onRegenerateImage}
+            isRegenerating={regeneratingImageId === image.id}
+          />
         ))}
       </div>
 
